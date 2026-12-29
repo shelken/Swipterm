@@ -145,8 +145,8 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				5D0000000000000000000311 /* Exceptions for "Swipterm" folder in "Swipterm" target */,
-				5D0000000000000000000312 /* Exceptions for "Swipterm" folder in "CommandLineTool" target */,
 				5D0000000000000000000313 /* Exceptions for "Swipterm" folder in "USBHelper" target */,
+				5D0000000000000000000312 /* Exceptions for "Swipterm" folder in "CommandLineTool" target */,
 			);
 			path = Swipterm;
 			sourceTree = "<group>";
@@ -599,6 +599,8 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_ENABLE_PREFIX_MAPPING = YES;
+				CLANG_OTHER_PREFIX_MAPPINGS = "$(WORKSPACE_DIR:dir:standardizepath)=/^wt $(PROJECT_DIR:standardizepath)=/^wt $(INDEX_DATA_STORE_DIR:dir:standardizepath:dir:standardizepath)=/^dd";
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -621,6 +623,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COMPILATION_CACHE_ENABLE_CACHING = YES;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -649,7 +652,9 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(SWIPTERM_BUILD_CONDITION) $(SWIPTERM_JAILBREAK_CONDITION) $(inherited)";
+				SWIFT_ENABLE_PREFIX_MAPPING = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_OTHER_PREFIX_MAPPINGS = "$(WORKSPACE_DIR:dir:standardizepath)=/^wt $(PROJECT_DIR:standardizepath)=/^wt $(INDEX_DATA_STORE_DIR:dir:standardizepath:dir:standardizepath)=/^dd";
 				SWIPTERM_BUILD_CONDITION = DEBUG;
 				SWIPTERM_JAILBREAK_CONDITION = "";
 			};
@@ -665,6 +670,8 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_ENABLE_PREFIX_MAPPING = YES;
+				CLANG_OTHER_PREFIX_MAPPINGS = "$(WORKSPACE_DIR:dir:standardizepath)=/^wt $(PROJECT_DIR:standardizepath)=/^wt $(INDEX_DATA_STORE_DIR:dir:standardizepath:dir:standardizepath)=/^dd";
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -687,6 +694,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COMPILATION_CACHE_ENABLE_CACHING = YES;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -709,6 +717,8 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(SWIPTERM_BUILD_CONDITION) $(SWIPTERM_JAILBREAK_CONDITION) $(inherited)";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_ENABLE_PREFIX_MAPPING = YES;
+				SWIFT_OTHER_PREFIX_MAPPINGS = "$(WORKSPACE_DIR:dir:standardizepath)=/^wt $(PROJECT_DIR:standardizepath)=/^wt $(INDEX_DATA_STORE_DIR:dir:standardizepath:dir:standardizepath)=/^dd";
 				SWIPTERM_BUILD_CONDITION = "";
 				SWIPTERM_JAILBREAK_CONDITION = "";
 				VALIDATE_PRODUCT = YES;
