@@ -57,4 +57,27 @@ for path, prefix in (("Swipterm/Info.plist", ""),
     file.write_text(replace(file.read_text(), f"<string>{prefix}{original}</string>",
                             f"<string>{prefix}{bundle}</string>", 1))
 
+signing = Path("Swipterm/Shared/AppSigning.swift")
+source = replace(signing.read_text(),
+                 f'private static let baseAppGroupIdentifier = "group.{original}"',
+                 f'private static let baseAppGroupIdentifier = "group.{bundle}"', 1)
+source = replace(source, "let accessible = appGroups.compactMap { identifier in",
+                 f'let production = "group.{original}"' + r"""
+            let productionTeam = teamIdentifier.map { "\(production).\($0)" }
+            let defaults = [baseAppGroupIdentifier, teamIdentifier.map { "\(baseAppGroupIdentifier).\($0)" }]
+            let allowed = appGroups.filter { identifier in
+                if identifier == production || identifier == productionTeam { return false }
+                return defaults.contains(identifier) || !identifier.hasPrefix(production + ".")
+            }
+            let accessible = allowed.compactMap { identifier in""", 1)
+source = replace(source, r"""let shared = accessible.filter { workerAppGroups.contains($0.identifier) }
+            let candidates = shared.isEmpty ? accessible : shared
+            let defaults = [baseAppGroupIdentifier, teamIdentifier.map { "\(baseAppGroupIdentifier).\($0)" }]
+            let ordered = candidates.filter { defaults.contains($0.identifier) } + candidates.filter { !defaults.contains($0.identifier) }""",
+                 """let preferred = accessible.filter { defaults.contains($0.identifier) }
+            let candidates = preferred.isEmpty ? accessible : preferred
+            let shared = candidates.filter { workerAppGroups.contains($0.identifier) }
+            let ordered = shared.isEmpty ? candidates : shared""", 1)
+signing.write_text(source)
+
 (project / "project.xcworkspace/xcshareddata/swiftpm/Package.resolved").unlink(missing_ok=True)
