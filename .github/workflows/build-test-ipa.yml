@@ -1,0 +1,117 @@
+name: Build Swipterm Test IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      swiptermkit_repo:
+        description: SwiptermKit repository URL
+        type: string
+        required: true
+        default: https://github.com/shelken/SwiptermKit
+      swiptermkit_version:
+        description: Exact SwiftPM version (e.g. 0.2.2026123101)
+        type: string
+        required: true
+      bundle_id:
+        description: Test app bundle ID
+        type: string
+        required: true
+        default: io.nekohasekai.swipterm.test
+      display_name:
+        description: Test app display name
+        type: string
+        required: true
+        default: Swipterm Test
+      publish_release:
+        description: Publish a prerelease on shelken/Swipterm
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure test app and pin SwiptermKit
+        env:
+          SWIPTERMKIT_REPO: ${{ inputs.swiptermkit_repo }}
+          SWIPTERMKIT_VERSION: ${{ inputs.swiptermkit_version }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          DISPLAY_NAME: ${{ inputs.display_name }}
+        run: python3 .github/patch-test-ipa.py
+
+      - name: Archive sideload app
+        id: archive
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@06cedbf79494d5093870bc0a1c5e0f9b0b9dceef
+        with:
+          timeout: "3600"
+          enable-network: "true"
+          prepare-swiftpm: "false"
+          command: |
+            set -e
+            xcodebuild archive -project Swipterm.xcodeproj -skipMacroValidation \
+              -scheme Swipterm-Sideload -configuration Release -destination 'generic/platform=iOS' \
+              -derivedDataPath /work/workspace/build/dd \
+              -archivePath /work/workspace/build/Swipterm-Sideload.xcarchive \
+              CODE_SIGNING_ALLOWED=NO COPY_PHASE_STRIP=NO SWIPTERM_BUILD_CONDITION=SIDELOAD
+
+      - name: Unmount iDroid workspace
+        if: always() && steps.archive.outputs.cleanup != ''
+        env:
+          CLEANUP: ${{ steps.archive.outputs.cleanup }}
+        run: bash "$CLEANUP"
+
+      - name: Set up Linux ad hoc signing
+        id: signing
+        uses: owngoal-dev/xcodebuild-linux-action-arm64/actions/setup@06cedbf79494d5093870bc0a1c5e0f9b0b9dceef
+        with:
+          skip-sdk: "true"
+
+      - name: Embed sideload entitlements and package IPA
+        env:
+          RCODESIGN: ${{ steps.signing.outputs.rcodesign-path }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          mkdir Payload
+          app=Payload/Swipterm.app
+          worker=PlugIns/DarwinWorker.appex
+          "$RCODESIGN" sign --entitlements-xml-file Swipterm/Sideload.entitlements \
+            --entitlements-xml-file "$worker:DarwinWorker/DarwinWorker.entitlements" \
+            build/Swipterm-Sideload.xcarchive/Products/Applications/Swipterm.app "$app"
+          for binary in "$app/Swipterm" "$app/$worker/DarwinWorker"; do
+            grep -aFq "<string>group.$BUNDLE_ID</string>" "$binary"
+          done
+          zip -qry Swipterm-Test.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Swipterm-Test
+          path: Swipterm-Test.ipa
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    if: inputs.publish_release && github.repository == 'shelken/Swipterm'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Swipterm-Test
+      - name: Publish test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.swiptermkit_version }}
+        run: |
+          gh release create "test-$VERSION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" Swipterm-Test.ipa \
+            --repo shelken/Swipterm --target "$GITHUB_SHA" --prerelease \
+            --title "Swipterm Test with SwiptermKit $VERSION" --notes "Test IPA for $GITHUB_SHA"
